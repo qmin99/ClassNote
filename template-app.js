@@ -2115,6 +2115,14 @@
             h += '<div class="ps">' + secH('', '핵심 단락', 'paragraphs');
             h += '<div class="pgrs">';
             pg.forEach(function (item, i) {
+                // item.pageBreak 가 켜져 있으면 여기서 섹션을 끊고 같은 키로 새 .ps 를 연다.
+                // 페이지 분배는 .ps 단위라, 이렇게 해야 긴 단락 묶음이 페이지 경계에서
+                // 잘리지 않고 이 항목부터 다음 장으로 넘어간다.
+                // reorderSections 는 같은 data-sec-key 를 가진 .ps 들을 묶어서 옮기므로
+                // 섹션 순서는 그대로 유지된다.
+                if (item.pageBreak && i > 0) {
+                    h += '</div></div><div class="ps">' + secH('', '핵심 단락', 'paragraphs') + '<div class="pgrs">';
+                }
                 h += '<div class="pgr' + pgSolo + '" data-crud-type="paragraphs" data-crud-idx="' + i + '">';
                 h += '<button class="crud-x" data-crud-action="remove" aria-label="삭제">&times;</button>';
                 h += '<div class="pgr__head"><span class="pgr__n">' + (item.num || String(i + 1).padStart(2, '0')) + '</span><span class="pgr__t"' + E + '>' + (item.topic || '') + '</span></div>';
