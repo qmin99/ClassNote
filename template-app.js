@@ -2097,7 +2097,9 @@
                     var en, ko;
                     if (lastNl !== -1) { en = str.substring(0, lastNl); ko = str.substring(lastNl + 1); }
                     else { en = str; ko = ''; }
-                    h += '<li class="pl__duo"' + solo + ' data-crud-type="phrases" data-crud-sec="' + si + '" data-crud-idx="' + pi + '"><span class="pl__en"' + E + '>' + en + '</span><span class="pl__ko"' + E + '>' + ko + '</span>';
+                    // 긴 문장은 한글을 오른쪽 대신 아랫줄로
+                    var plStack = en.replace(/<[^>]*>/g, '').length > 45 ? ' pl__duo--stack' : '';
+                    h += '<li class="pl__duo' + plStack + '"' + solo + ' data-crud-type="phrases" data-crud-sec="' + si + '" data-crud-idx="' + pi + '"><span class="pl__en"' + E + '>' + en + '</span><span class="pl__ko"' + E + '>' + ko + '</span>';
                     h += '<button class="crud-x" data-crud-action="remove" aria-label="삭제">&times;</button></li>';
                 });
                 var isLast = si === s.sections.length - 1;
@@ -2116,7 +2118,7 @@
                 h += '<div class="pgr' + pgSolo + '" data-crud-type="paragraphs" data-crud-idx="' + i + '">';
                 h += '<button class="crud-x" data-crud-action="remove" aria-label="삭제">&times;</button>';
                 h += '<div class="pgr__head"><span class="pgr__n">' + (item.num || String(i + 1).padStart(2, '0')) + '</span><span class="pgr__t"' + E + '>' + (item.topic || '') + '</span></div>';
-                h += '<div class="pgr__steps">';
+                h += '<div class="pgr__steps' + (item.layout === 'script' ? ' pgr__steps--rows' : '') + '">';
                 (item.steps || []).forEach(function (step) {
                     h += '<div class="pgr__step">';
                     h += '<div class="pgr__lbl"' + E + '>' + (step.label || '') + '</div>';
@@ -2634,13 +2636,21 @@
                             return '<span class="fcb__w fcb__w--' + roles[j] + '">' + m[1] + '</span>' + m[2];
                         }).join(' ')
                         : (p[1] || '');
-                    h += '<div class="fcb__row"><span class="fcb__rn">' + (i < 9 ? '0' : '') + (i + 1) + '</span>';
+                    // 예문 칸이 비면 영작 연습: 한국어 문장 + 빈 줄
+                    var fcQ = !p[1];
+                    h += '<div class="fcb__row' + (fcQ ? ' fcb__row--q' : '') + '"><span class="fcb__rn">' + (i < 9 ? '0' : '') + (i + 1) + '</span>';
                     h += '<span class="fcb__formula"' + E + '>' + toks.map(function (k, j) {
                         return '<span class="fcb__tok fcb__tok--' + roles[j] + '">' + k + '</span>';
                     }).join('<span class="fcb__plus"> + </span>') + '</span>';
-                    h += '<span class="fcb__rex"><span class="fcb__en"' + E + '>' + enHtml + '</span>';
-                    if (p[2]) h += '<span class="fcb__ko"' + E + '>' + p[2] + '</span>';
-                    h += '</span></div>';
+                    if (fcQ) {
+                        h += '<span class="fcb__rex">';
+                        if (p[2]) h += '<span class="fcb__ko"' + E + '>' + p[2] + '</span>';
+                        h += '<span class="fcb__en fcb__en--blank"' + E + '></span></span></div>';
+                    } else {
+                        h += '<span class="fcb__rex"><span class="fcb__en"' + E + '>' + enHtml + '</span>';
+                        if (p[2]) h += '<span class="fcb__ko"' + E + '>' + p[2] + '</span>';
+                        h += '</span></div>';
+                    }
                 });
                 h += '</div>';
             }
@@ -2688,6 +2698,7 @@
             h += '<div class="vg">';
             s.vocab.forEach(function (v, i) {
                 h += '<div class="vi' + vSolo + '" data-crud-type="vocab" data-crud-idx="' + i + '"><div class="vi__t"' + E + '>' + v.term + '</div><div class="vi__d"' + E + '>' + v.def + '</div>';
+                if (v.ex) h += '<div class="vi__ex"' + E + '>' + v.ex + '</div>';   // 단어장 회차: 예문 한 줄
                 h += '<button class="crud-x" data-crud-action="remove" aria-label="삭제">&times;</button></div>';
             });
             h += '</div>' + crudAdd('vocab', s.vocab.length) + '</div>';
@@ -3432,7 +3443,7 @@
             var span = el.querySelector('[contenteditable]');
             return span ? _ctEl(span) : el.textContent.trim();
         },
-        vocab: function (el) { return { term: _ct(el, '.vi__t'), def: _ct(el, '.vi__d') }; },
+        vocab: function (el) { var o = { term: _ct(el, '.vi__t'), def: _ct(el, '.vi__d') }; if (el.querySelector('.vi__ex')) o.ex = _ct(el, '.vi__ex'); return o; },
         'eng-examples': function (el) { return { en: _ct(el, '.fx__en'), note: _ct(el, '.fx__no') }; },
         paragraphs: function (el, ex) {
             var steps = [];
