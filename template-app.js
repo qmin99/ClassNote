@@ -2113,6 +2113,19 @@
             var pg = ensureArray(s, '_paragraphs', 1, ITEM_FACTORIES.paragraphs);
             var pgSolo = pg.length <= 1 ? ' crud-solo' : '';
             h += '<div class="ps">' + secH('', '핵심 단락', 'paragraphs');
+            // {{예시}} 가 하나라도 있으면 예시 단어를 껐다 켜는 눈 버튼을 단다.
+            // class 를 crud- 로 시작시켜 두면 발행본에서 stripInteractive 가 떼어간다.
+            var hasBk = pg.some(function (it) {
+                var joined = (it.topic || '') + (it.example || '')
+                    + (it.steps || []).map(function (st) { return st.text || ''; }).join('');
+                return joined.indexOf('{{') >= 0;
+            });
+            if (hasBk) {
+                h += '<button class="crud-bkeye" data-bk-eye type="button" title="예시 단어 숨기기 / 보이기" aria-label="예시 단어 숨기기">'
+                   + '<svg class="bke--on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
+                   + '<svg class="bke--off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+                   + '</button>';
+            }
             h += '<div class="pgrs">';
             pg.forEach(function (item, i) {
                 // item.pageBreak 가 켜져 있으면 여기서 섹션을 끊고 같은 키로 새 .ps 를 연다.
@@ -5030,6 +5043,16 @@
     window.__renderPage = renderPage;
     window.__renderNav = renderNav;
     window.__save = function () { saveCourseToFirestore(true); };
+
+    // 예시 단어 숨기기 토글. body 에 클래스를 걸어두므로 다시 렌더해도 상태가 유지된다.
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        var btn = (t && t.closest) ? t.closest('[data-bk-eye]') : null;
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        document.body.classList.toggle('bk-hide');
+    });
 
     window.__go = function (dir) {
         var c = getCourse();

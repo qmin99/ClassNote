@@ -441,6 +441,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
 .bk{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:bottom;margin:0 3px;text-align:center;user-select:none}
 .bk__eg{font-size:8.5px;line-height:1.3;color:var(--ac);font-style:normal;white-space:nowrap;opacity:.85}
 .bk__ln{line-height:1.15;color:var(--t4);letter-spacing:.5px;overflow:hidden;white-space:nowrap}
+.crud-bkeye{position:absolute;top:-3px;right:0;width:26px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--bd2);border-radius:4px;background:var(--white);color:var(--t3);cursor:pointer;z-index:3}
+.crud-bkeye:hover{color:var(--ac);border-color:var(--ac)}
+.crud-bkeye .bke--off{display:none}
+body.bk-hide .crud-bkeye .bke--on{display:none}
+body.bk-hide .crud-bkeye .bke--off{display:inline}
+body.bk-hide .bk__eg{visibility:hidden}
 .pgr__exwrap{padding:8px 11px;border-left:2px solid var(--ac);background:var(--ac-l);border-radius:0 3px 3px 0}
 .pgr__exlbl{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);opacity:.7;margin-bottom:3px;font-family:var(--kr)}
 .pgr__ex{font-family:var(--serif);font-size:11px;line-height:1.7;color:var(--t2);font-style:italic;white-space:pre-line}
