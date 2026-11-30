@@ -2125,16 +2125,16 @@
                 }
                 h += '<div class="pgr' + pgSolo + '" data-crud-type="paragraphs" data-crud-idx="' + i + '">';
                 h += '<button class="crud-x" data-crud-action="remove" aria-label="삭제">&times;</button>';
-                h += '<div class="pgr__head"><span class="pgr__n">' + (item.num || String(i + 1).padStart(2, '0')) + '</span><span class="pgr__t"' + E + '>' + (item.topic || '') + '</span></div>';
+                h += '<div class="pgr__head"><span class="pgr__n">' + (item.num || String(i + 1).padStart(2, '0')) + '</span><span class="pgr__t"' + E + '>' + bkHtml(item.topic) + '</span></div>';
                 h += '<div class="pgr__steps' + (item.layout === 'script' ? ' pgr__steps--rows' : '') + '">';
                 (item.steps || []).forEach(function (step) {
                     h += '<div class="pgr__step">';
                     h += '<div class="pgr__lbl"' + E + '>' + (step.label || '') + '</div>';
-                    h += '<div class="pgr__txt"' + E + '>' + (step.text || '') + '</div>';
+                    h += '<div class="pgr__txt"' + E + '>' + bkHtml(step.text) + '</div>';
                     h += '</div>';
                 });
                 h += '</div>';
-                h += '<div class="pgr__exwrap"><div class="pgr__exlbl">예시</div><div class="pgr__ex"' + E + '>' + (item.example || '') + '</div></div>';
+                h += '<div class="pgr__exwrap"><div class="pgr__exlbl">예시</div><div class="pgr__ex"' + E + '>' + bkHtml(item.example) + '</div></div>';
                 h += '</div>';
             });
             h += '</div>' + crudAdd('paragraphs', pg.length) + '</div>';
@@ -2208,7 +2208,7 @@
             h += '<div class="ps">' + secH('', '유사 표현 비교', 'compare');
             h += '<div class="scs">';
             cmp.forEach(function (item, i) {
-                h += '<div class="sc' + cmpSolo + '" data-crud-type="eng-compare" data-crud-idx="' + i + '"><div class="sc__n">' + (cmpLabels[i] || String(i + 1)) + '</div><div class="sc__t"' + E + '>' + item.title + '</div><div class="sc__p"' + E + '>' + item.desc + '</div>';
+                h += '<div class="sc' + cmpSolo + '" data-crud-type="eng-compare" data-crud-idx="' + i + '"><div class="sc__n">' + (cmpLabels[i] || String(i + 1)) + '</div><div class="sc__t"' + E + '>' + item.title + '</div><div class="sc__p"' + E + '>' + bkHtml(item.desc) + '</div>';
                 h += '<button class="crud-x" data-crud-action="remove" aria-label="삭제">&times;</button></div>';
             });
             h += '</div>' + crudAdd('eng-compare', cmp.length) + '</div>';
@@ -3375,6 +3375,18 @@
         return '<div class="pf"><span>' + left + '</span><span>' + r + '</span></div>';
     }
 
+    // {{예시}} → 빈칸 위에 예시가 얹힌 위젯.
+    // 저장할 때는 _bkCtEl 이 다시 {{예시}} 평문으로 되돌리기 때문에
+    // contenteditable 을 거쳐도 표기가 날아가지 않는다.
+    function bkHtml(t) {
+        return String(t == null ? '' : t).replace(/\{\{([^{}]*)\}\}/g, function (m, eg) {
+            var n = Math.max(8, Math.round(eg.length * 0.8));
+            return '<span class="bk" contenteditable="false" data-bk="' + eg.replace(/"/g, '&quot;') + '">'
+                 + '<span class="bk__eg">' + eg + '</span>'
+                 + '<span class="bk__ln">' + new Array(n + 1).join('_') + '</span></span>';
+        });
+    }
+
     function secH(num, name, key, secIdx) {
         var cn = window.__classnote;
         // Individual phrase sections use their own name directly, not sectionNames
@@ -3420,6 +3432,36 @@
         return _ctEl(parent.querySelector(sel));
     }
 
+    // bk 위젯을 {{예시}} 로 되돌리면서 텍스트를 읽는다.
+    function _bkCtEl(el) {
+        if (!el) return '';
+        var out = '';
+        (function walk(node) {
+            for (var i = 0; i < node.childNodes.length; i++) {
+                var c = node.childNodes[i];
+                if (c.nodeType === 3) { out += c.nodeValue; continue; }
+                if (c.nodeType !== 1) continue;
+                if (c.classList && c.classList.contains('bk')) {
+                    var eg = c.getAttribute('data-bk');
+                    if (eg === null) {
+                        var inner = c.querySelector('.bk__eg');
+                        eg = inner ? inner.textContent : '';
+                    }
+                    out += '{{' + eg + '}}';
+                } else if (c.tagName === 'BR') {
+                    out += '\n';
+                } else {
+                    if (c.tagName === 'DIV' || c.tagName === 'P') out += '\n';
+                    walk(c);
+                }
+            }
+        })(el);
+        return out.trim();
+    }
+    function _bkCt(parent, sel) {
+        return _bkCtEl(parent.querySelector(sel));
+    }
+
     function resolveArray(session, type, secIdx) {
         switch (type) {
             case 'phrases': return session.sections && session.sections[secIdx] ? session.sections[secIdx].phrases : null;
@@ -3458,19 +3500,22 @@
             el.querySelectorAll('.pgr__step').forEach(function (stepEl) {
                 steps.push({
                     label: _ct(stepEl, '.pgr__lbl'),
-                    text: _ct(stepEl, '.pgr__txt')
+                    text: _bkCt(stepEl, '.pgr__txt')
                 });
             });
-            return {
-                num: (ex && ex.num) || '',
-                topic: _ct(el, '.pgr__t'),
-                steps: steps,
-                example: _ct(el, '.pgr__ex')
-            };
+            // layout · pageBreak 같이 화면에 없는 필드는 그대로 들고 간다.
+            // 예전엔 객체를 새로 만들어 돌려줘서 저장할 때마다 사라졌다.
+            var o = {};
+            if (ex) { for (var k in ex) { if (ex.hasOwnProperty(k)) o[k] = ex[k]; } }
+            o.num = (ex && ex.num) || '';
+            o.topic = _bkCt(el, '.pgr__t');
+            o.steps = steps;
+            o.example = _bkCt(el, '.pgr__ex');
+            return o;
         },
         scenarios: function (el, ex) { return { num: ex.num || '', title: _ct(el, '.sc__t'), prompt: _ct(el, '.sc__p') }; },
         homework: function (el) { return { title: _ct(el, '.hw__t'), desc: _ct(el, '.hw__d') }; },
-        'eng-compare': function (el) { return { title: _ct(el, '.sc__t'), desc: _ct(el, '.sc__p') }; },
+        'eng-compare': function (el) { return { title: _ct(el, '.sc__t'), desc: _bkCt(el, '.sc__p') }; },
         fillblank: function (el) { var o = { q: _ct(el, '.prb__q') }; var aEl = el.querySelector('.prb__ans'); if (aEl) o.a = aEl.textContent.replace(/^\s*→\s*/, '').trim(); return o; },
         'writing-prb': function (el) { var o = { q: _ct(el, '.prb__q') }; var aEl = el.querySelector('.prb__a'); if (aEl && aEl.dataset.answer) o.a = aEl.dataset.answer; return o; },
         translate: function (el) { return { q: _ct(el, '.prb__q') }; },
