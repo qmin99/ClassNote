@@ -437,6 +437,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
 .pgr__steps--rows .pgr__step{flex-direction:row;align-items:baseline;gap:10px;padding:4px 10px}
 .pgr__steps--rows .pgr__lbl{flex:0 0 74px;text-align:right;line-height:1.55}
 .pgr__steps--rows .pgr__txt{flex:1}
+/* 빈칸은 그대로 두고 그 위에 예시를 작게 얹는 표기 */
+.bk{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:bottom;margin:0 3px;text-align:center}
+.bk__eg{font-size:8.5px;line-height:1.3;color:var(--ac);font-style:normal;white-space:nowrap;opacity:.85}
+.bk__ln{line-height:1.15;color:var(--t4);letter-spacing:.5px;overflow:hidden;white-space:nowrap}
 .pgr__exwrap{padding:8px 11px;border-left:2px solid var(--ac);background:var(--ac-l);border-radius:0 3px 3px 0}
 .pgr__exlbl{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);opacity:.7;margin-bottom:3px;font-family:var(--kr)}
 .pgr__ex{font-family:var(--serif);font-size:11px;line-height:1.7;color:var(--t2);font-style:italic;white-space:pre-line}
