@@ -5111,7 +5111,10 @@
         e.preventDefault();
         e.stopPropagation();
         document.body.classList.toggle('fbans-show');
-        if (typeof paginateContent === 'function') paginateContent();
+        // 정답이 붙으면 줄이 길어져 쪽 수가 달라질 수 있다. paginateContent 만 돌리면
+        // 둘째 장 이후 섹션이 날아가므로 편집 중인 내용을 담아둔 뒤 통째로 다시 그린다.
+        syncEditablesToSession();
+        renderPage();
     });
 
     window.__go = function (dir) {
