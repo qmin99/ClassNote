@@ -2075,6 +2075,43 @@
             '</div>';
     }
 
+    // 핵심 문장 한 줄의 영문·한글 폭 어림. 한글/전각은 1em, 공백은 0.28em, 나머지는 0.52em.
+    function plTextW(str, fs) {
+        var w = 0;
+        for (var i = 0; i < str.length; i++) {
+            var c = str.charCodeAt(i);
+            if (c === 32) w += fs * 0.28;
+            else if ((c >= 0x1100 && c <= 0x11FF) || (c >= 0x2E80 && c <= 0xA4CF) ||
+                (c >= 0xAC00 && c <= 0xD7A3) || (c >= 0xF900 && c <= 0xFAFF) ||
+                (c >= 0xFF00 && c <= 0xFF60)) w += fs;
+            else w += fs * 0.52;
+        }
+        return w;
+    }
+
+    // 캔버스로 실측. 폰트는 .pl li 가 body 에서 물려받는 것을 그대로 쓴다.
+    var _plCv;
+    function plW(str, fs) {
+        if (_plCv === undefined) {
+            try { _plCv = document.createElement('canvas').getContext('2d'); } catch (e) { _plCv = null; }
+        }
+        if (!_plCv) return plTextW(str, fs);
+        _plCv.font = fs + 'px ' + (getComputedStyle(document.body).fontFamily || 'sans-serif');
+        return _plCv.measureText(str).width;
+    }
+
+    // 한 줄에 영문+한글이 같이 들어가면 나란히, 넘칠 때만 한글을 아랫줄로.
+    // 가용 폭은 li 안쪽 640px에서 gap 12px를 뺀 628px, 안전분 4px.
+    var PL_LINE_W = 624;
+    function plStackClass(enHtml, koHtml) {
+        var ko = koHtml.replace(/<[^>]*>/g, '').trim();
+        if (!ko) return '';
+        var lines = enHtml.replace(/<[^>]*>/g, '').split('\n');
+        var enW = 0;
+        for (var i = 0; i < lines.length; i++) enW = Math.max(enW, plW(lines[i], 13.5));
+        return (enW + plW(ko, 10.5) > PL_LINE_W) ? ' pl__duo--stack' : '';
+    }
+
     // --- English Conversation ---
     renderers.english = function (s, c, ctx) {
         var h = pageHeader(c.series, s.title, s.subtitle, s.num, ctx);
@@ -2097,8 +2134,8 @@
                     var en, ko;
                     if (lastNl !== -1) { en = str.substring(0, lastNl); ko = str.substring(lastNl + 1); }
                     else { en = str; ko = ''; }
-                    // 긴 문장은 한글을 오른쪽 대신 아랫줄로
-                    var plStack = en.replace(/<[^>]*>/g, '').length > 45 ? ' pl__duo--stack' : '';
+                    // 한 줄에 안 들어갈 때만 한글을 아랫줄로
+                    var plStack = plStackClass(en, ko);
                     h += '<li class="pl__duo' + plStack + '"' + solo + ' data-crud-type="phrases" data-crud-sec="' + si + '" data-crud-idx="' + pi + '"><span class="pl__en"' + E + '>' + en + '</span><span class="pl__ko"' + E + '>' + ko + '</span>';
                     h += '<button class="crud-x" data-crud-action="remove" aria-label="삭제">&times;</button></li>';
                 });
