@@ -2057,6 +2057,14 @@
     }
 
     // + button HTML
+    // 빈칸 정답을 껐다 켜는 눈 버튼. class 가 crud- 로 시작하므로 발행본에서는 떨어져 나간다.
+    function fbEyeBtn() {
+        return '<button class="crud-fbeye" data-fb-eye type="button" title="정답 보기 / 숨기기" aria-label="정답 보기">'
+            + '<svg class="bke--on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
+            + '<svg class="bke--off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+            + '</button>';
+    }
+
     function crudAdd(type, currentLen, secIdx) {
         var max = ITEM_MAX[type] || 6;
         var cls = currentLen >= max ? ' crud-maxed' : '';
@@ -2285,6 +2293,8 @@
             var fb = ensureArray(s, '_fillblank', 3, ITEM_FACTORIES.fillblank);
             var solo = fb.length <= 1 ? ' crud-solo' : '';
             h += '<div class="ps">' + secH('', '빈칸 채우기', 'fillblank');
+            // 정답이 하나라도 들어 있으면 눈 버튼을 단다. 기본은 숨김.
+            if (fb.some(function (it) { return it.a; })) h += fbEyeBtn();
             fb.forEach(function (item, i) {
                 h += '<div class="prb' + solo + '" data-crud-type="fillblank" data-crud-idx="' + i + '">';
                 h += '<button class="crud-x" data-crud-action="remove" aria-label="삭제">&times;</button>';
@@ -2439,6 +2449,8 @@
             var fb = ensureArray(s, '_fillblank', 3, function () { return { q: '지문 속 핵심 어휘를 빈칸으로. _______' }; });
             var solo = fb.length <= 1 ? ' crud-solo' : '';
             h += '<div class="ps">' + secH('', '빈칸 채우기', 'fillblank');
+            // 정답이 하나라도 들어 있으면 눈 버튼을 단다. 기본은 숨김.
+            if (fb.some(function (it) { return it.a; })) h += fbEyeBtn();
             fb.forEach(function (item, i) {
                 h += '<div class="prb' + solo + '" data-crud-type="fillblank" data-crud-idx="' + i + '">';
                 h += '<button class="crud-x" data-crud-action="remove" aria-label="삭제">&times;</button>';
@@ -5089,6 +5101,17 @@
         e.preventDefault();
         e.stopPropagation();
         document.body.classList.toggle('bk-hide');
+    });
+
+    // 빈칸 정답 보기 토글. 정답 줄이 길어져 쪽 수가 달라질 수 있으니 다시 분배한다.
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        var btn = (t && t.closest) ? t.closest('[data-fb-eye]') : null;
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        document.body.classList.toggle('fbans-show');
+        if (typeof paginateContent === 'function') paginateContent();
     });
 
     window.__go = function (dir) {

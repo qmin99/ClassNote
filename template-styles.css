@@ -444,6 +444,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
 .crud-bkeye{position:absolute;top:-3px;right:0;width:26px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--bd2);border-radius:4px;background:var(--white);color:var(--t3);cursor:pointer;z-index:3}
 .crud-bkeye:hover{color:var(--ac);border-color:var(--ac)}
 .crud-bkeye .bke--off{display:none}
+.crud-fbeye{position:absolute;top:-3px;right:0;width:26px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--bd2);border-radius:4px;background:var(--white);color:var(--t3);cursor:pointer;z-index:3}
+.crud-fbeye:hover{color:var(--ac);border-color:var(--ac)}
+.crud-fbeye .bke--on{display:none}
+body.fbans-show .crud-fbeye .bke--on{display:inline}
+body.fbans-show .crud-fbeye .bke--off{display:none}
+body.fbans-show .prb__ans--hidden{display:inline}
 body.bk-hide .crud-bkeye .bke--on{display:none}
 body.bk-hide .crud-bkeye .bke--off{display:inline}
 body.bk-hide .bk__eg{visibility:hidden}
