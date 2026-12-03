@@ -2192,7 +2192,10 @@
                     h += '</div>';
                 });
                 h += '</div>';
-                h += '<div class="pgr__exwrap"><div class="pgr__exlbl">예시</div><div class="pgr__ex"' + E + '>' + bkHtml(item.example) + '</div></div>';
+                // 예시가 비어 있으면 빈 상자를 그리지 않는다. 뼈대만 두는 회차가 있다.
+                if ((item.example || '').trim()) {
+                    h += '<div class="pgr__exwrap"><div class="pgr__exlbl">예시</div><div class="pgr__ex"' + E + '>' + bkHtml(item.example) + '</div></div>';
+                }
                 h += '</div>';
             });
             h += '</div>' + crudAdd('paragraphs', pg.length) + '</div>';
