@@ -2129,7 +2129,8 @@
             s.sections.forEach(function (sec, si) {
                 var solo = sec.phrases.length <= 1 ? ' crud-solo' : '';
                 h += '<div class="ps' + secSolo + '" data-crud-sec-wrap="' + si + '">';
-                if (si === 0) h += '<div class="psh"><span class="psh__t">핵심 문장</span></div>';
+                // 회차마다 이 묶음의 성격이 달라서 _phrasesLabel 로 머리글만 바꿀 수 있게 둔다.
+                if (si === 0) h += '<div class="psh"><span class="psh__t">' + (s._phrasesLabel || '핵심 문장') + '</span></div>';
                 var secXBtn = (s.sections.length > 1) ? '<button class="crud-sec-x" data-crud-action="remove-sec" data-crud-sec="' + si + '" title="이 번호 삭제">&times;</button>' : '';
                 h += secH(sec.num, sec.name, 'phrases', si).replace('</div>', secXBtn + '</div>');
                 h += '<ul class="pl">';
